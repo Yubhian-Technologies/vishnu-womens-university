@@ -47,7 +47,7 @@ export default function HpcLabPage({ item, sections = [] }: HpcLabPageProps) {
   // 2. Overview & Purpose
   const overviewBadge = remoteData?.overviewBadge || 'Centre of Excellence';
   const overviewTitle = remoteData?.overviewTitle || item?.title || 'High Performance Computing (HPC) Lab';
-  const aboutParagraphs = (remoteData?.paragraphs && remoteData.paragraphs.length > 0)
+  const aboutParagraphs = (Array.isArray(remoteData?.paragraphs))
     ? remoteData.paragraphs
     : highPerformanceComputingLab.paragraphs;
 
@@ -58,28 +58,28 @@ export default function HpcLabPage({ item, sections = [] }: HpcLabPageProps) {
 
   const missionBadge = remoteData?.missionBadge || 'Mission';
   const missionTitle = remoteData?.missionTitle || 'Our Mission';
-  const missionList = (remoteData?.mission && remoteData.mission.length > 0)
+  const missionList = (Array.isArray(remoteData?.mission))
     ? remoteData.mission
     : highPerformanceComputingLab.mission;
 
   // 4. Strategic Objectives
   const objectivesBadge = remoteData?.objectivesBadge || 'Key Objectives';
   const objectivesTitle = remoteData?.objectivesTitle || 'Strategic Objectives';
-  const objectivesList = (remoteData?.objectives && remoteData.objectives.length > 0)
+  const objectivesList = (Array.isArray(remoteData?.objectives))
     ? remoteData.objectives
     : highPerformanceComputingLab.objectives;
 
   // 5. Funded Research Projects
   const fundedProjectsBadge = remoteData?.fundedProjectsBadge || 'DST Sponsored R&D';
   const fundedProjectsTitle = remoteData?.fundedProjectsTitle || 'Funded Research Projects';
-  const fundedProjects = (remoteData?.fundedProjects && remoteData.fundedProjects.length > 0)
+  const fundedProjects = (Array.isArray(remoteData?.fundedProjects))
     ? remoteData.fundedProjects
     : highPerformanceComputingLab.fundedProjects;
 
   // 6. Faculty Research Initiatives
   const facultyResearchBadge = remoteData?.facultyResearchBadge || 'Deep Learning & Computer Vision';
   const facultyResearchTitle = remoteData?.facultyResearchTitle || 'Faculty Research Initiatives';
-  const facultyResearch = (remoteData?.facultyResearch && remoteData.facultyResearch.length > 0)
+  const facultyResearch = (Array.isArray(remoteData?.facultyResearch))
     ? remoteData.facultyResearch
     : highPerformanceComputingLab.facultyResearch;
 
@@ -87,43 +87,44 @@ export default function HpcLabPage({ item, sections = [] }: HpcLabPageProps) {
   const outcomesBadge = remoteData?.outcomesBadge || 'Research Output';
   const outcomesTitle = remoteData?.outcomesTitle || 'Outcomes & Publications';
   const outcomesSubtext = remoteData?.outcomesSubtext || 'High-impact research publications in reputed IEEE conferences and indexed journals.';
-  const outcomes = (remoteData?.outcomes && remoteData.outcomes.length > 0)
+  const outcomes = (Array.isArray(remoteData?.outcomes))
     ? remoteData.outcomes
     : highPerformanceComputingLab.outcomes;
 
   // 8. HPC Lab Team & Leadership
   const teamBadge = remoteData?.teamBadge || 'Academic Experts';
   const teamTitle = remoteData?.teamTitle || 'HPC Lab Team & Leadership';
-  const inChargeMembers = (remoteData?.team?.inCharge && remoteData.team.inCharge.length > 0)
-    ? remoteData.team.inCharge
+  // A saved (even empty) array wins; defaults apply only if never saved.
+  const inChargeMembers = Array.isArray(remoteData?.team?.inCharge)
+    ? remoteData!.team!.inCharge!
     : highPerformanceComputingLab.team.inCharge;
-  const facultyMembers = (remoteData?.team?.facultyMembers && remoteData.team.facultyMembers.length > 0)
-    ? remoteData.team.facultyMembers
+  const facultyMembers = Array.isArray(remoteData?.team?.facultyMembers)
+    ? remoteData!.team!.facultyMembers!
     : highPerformanceComputingLab.team.facultyMembers;
 
   // 9. Workshops & Activities
   const activitiesBadge = remoteData?.activitiesBadge || 'Specialized Events';
   const activitiesTitle = remoteData?.activitiesTitle || 'Workshops & Training Activities';
-  const activities = (remoteData?.activities && remoteData.activities.length > 0)
+  const activities = (Array.isArray(remoteData?.activities))
     ? remoteData.activities
     : highPerformanceComputingLab.activities;
 
   // 10. Key Highlights
-  const highlights = (remoteData?.highlights && remoteData.highlights.length > 0)
+  const highlights = (Array.isArray(remoteData?.highlights))
     ? remoteData.highlights
     : (sections.find((s) => s.id === 'highlights' || s.label?.toLowerCase() === 'key highlights')?.listText?.split('\n').filter(Boolean)
       || (sections.find((s) => s.id === 'highlights' || s.label?.toLowerCase() === 'key highlights')?.textContent ? [sections.find((s) => s.id === 'highlights' || s.label?.toLowerCase() === 'key highlights')!.textContent!] : null))
     || highPerformanceComputingLab.highlights;
 
   // 11. Facilities & Equipment
-  const facilities = (remoteData?.facilities && remoteData.facilities.length > 0)
+  const facilities = (Array.isArray(remoteData?.facilities))
     ? remoteData.facilities
     : (sections.find((s) => s.id === 'facilities' || s.label?.toLowerCase() === 'facilities & equipment')?.listText?.split('\n').filter(Boolean)
       || (sections.find((s) => s.id === 'facilities' || s.label?.toLowerCase() === 'facilities & equipment')?.textContent ? [sections.find((s) => s.id === 'facilities' || s.label?.toLowerCase() === 'facilities & equipment')!.textContent!] : null))
     || highPerformanceComputingLab.facilities;
 
   // 12. Partners
-  const partners = (remoteData?.partners && remoteData.partners.length > 0)
+  const partners = (Array.isArray(remoteData?.partners))
     ? remoteData.partners
     : (sections.find((s) => s.id === 'partners' || s.label?.toLowerCase() === 'partners')?.listText?.split('\n').filter(Boolean)
       || (sections.find((s) => s.id === 'partners' || s.label?.toLowerCase() === 'partners')?.textContent ? [sections.find((s) => s.id === 'partners' || s.label?.toLowerCase() === 'partners')!.textContent!] : null))
@@ -446,7 +447,7 @@ export default function HpcLabPage({ item, sections = [] }: HpcLabPageProps) {
             <h2 className="hpc-section-heading">{teamTitle}</h2>
 
             {/* In-Charge Section */}
-            <div className="hpc-team-group">
+            {inChargeMembers.length > 0 && <div className="hpc-team-group">
               <h3 className="hpc-team-group-title">Lab In-Charge</h3>
               <div className="hpc-team-grid">
                 {inChargeMembers.map((member, idx: number) => (
@@ -483,10 +484,10 @@ export default function HpcLabPage({ item, sections = [] }: HpcLabPageProps) {
                   </div>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {/* Faculty Members */}
-            <div className="hpc-team-group">
+            {facultyMembers.length > 0 && <div className="hpc-team-group">
               <h3 className="hpc-team-group-title">Faculty Members</h3>
               <div className="hpc-team-grid">
                 {facultyMembers.map((member, idx: number) => (
@@ -523,7 +524,7 @@ export default function HpcLabPage({ item, sections = [] }: HpcLabPageProps) {
                   </div>
                 ))}
               </div>
-            </div>
+            </div>}
           </div>
         </section>
       )}

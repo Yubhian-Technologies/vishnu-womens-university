@@ -152,27 +152,27 @@ export default function AssistiveTechLab() {
   const { data: remoteData } = useDocument<AssistiveTechLabDoc>('settings', 'assistiveTechLab');
   const atl = { ...assistiveTechLab, ...(remoteData || {}) };
 
-  const exhibitionReports: AtlExhibitionYear[] = (remoteData?.exhibitionReports && remoteData.exhibitionReports.length > 0)
+  const exhibitionReports: AtlExhibitionYear[] = (Array.isArray(remoteData?.exhibitionReports))
     ? remoteData.exhibitionReports
     : (atl.exhibitionReports || []);
 
-  const exhibitionShowcases: AtlExhibitionShowcase[] = (remoteData?.exhibitionShowcases && remoteData.exhibitionShowcases.length > 0)
+  const exhibitionShowcases: AtlExhibitionShowcase[] = (Array.isArray(remoteData?.exhibitionShowcases))
     ? remoteData.exhibitionShowcases
     : (atl.exhibitionShowcases || []);
 
-  const atlOutcomes: AtlProjectOutcome[] = (remoteData?.atlOutcomes && remoteData.atlOutcomes.length > 0)
+  const atlOutcomes: AtlProjectOutcome[] = (Array.isArray(remoteData?.atlOutcomes))
     ? remoteData.atlOutcomes
     : (atl.atlOutcomes || []);
 
-  const clientVisits: AtlClientVisitYear[] = (remoteData?.clientVisits && remoteData.clientVisits.length > 0)
+  const clientVisits: AtlClientVisitYear[] = (Array.isArray(remoteData?.clientVisits))
     ? remoteData.clientVisits
     : (atl.clientVisits || []);
 
-  const innovationFairs: AtlInnovationFair[] = (remoteData?.innovationFairs && remoteData.innovationFairs.length > 0)
+  const innovationFairs: AtlInnovationFair[] = (Array.isArray(remoteData?.innovationFairs))
     ? remoteData.innovationFairs
     : (atl.innovationFairs || []);
 
-  const studentRosters: AtlStudentRosterYear[] = (remoteData?.studentRosters && remoteData.studentRosters.length > 0)
+  const studentRosters: AtlStudentRosterYear[] = (Array.isArray(remoteData?.studentRosters))
     ? remoteData.studentRosters
     : [
         { id: '2023-24', yearLabel: atl.studentsBenefitted?.yearLabel || 'Students Benefitted: Academic Year 2023-24', type: 'batches', batches: atl.studentsBenefitted?.batches || [] },
@@ -234,7 +234,7 @@ export default function AssistiveTechLab() {
     heroSlides[0]?.imageUrl;
 
   // Extract dynamic photos from Firestore custom sections
-  const customSections = (remoteData?.customSections && remoteData.customSections.length > 0)
+  const customSections = (Array.isArray(remoteData?.customSections))
     ? remoteData.customSections
     : (item?.customSections || []);
   const gallerySections = customSections.filter((s) => s.contentType === 'gallery' && hasCustomSectionContent(s));

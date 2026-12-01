@@ -47,7 +47,7 @@ export default function TiDspPage({
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
 
   const aboutTitle = remoteData?.aboutTitle || item?.title || tiDspCoe.aboutTitle;
-  const overview = remoteData?.overview && remoteData.overview.length > 0 ? remoteData.overview : tiDspCoe.overview;
+  const overview = Array.isArray(remoteData?.overview) ? remoteData.overview : tiDspCoe.overview;
   const stats = remoteData?.stats || {
     dskValue: 'TMS320C6713 DSKs',
     dskLabel: 'DSP Development Platforms',
@@ -59,20 +59,20 @@ export default function TiDspPage({
     matlabLabel: 'Campus-Wide Academic Access',
   };
   const vision = remoteData?.vision || tiDspCoe.vision;
-  const mission = remoteData?.mission && remoteData.mission.length > 0 ? remoteData.mission : tiDspCoe.mission;
-  const objectives = remoteData?.objectives && remoteData.objectives.length > 0 ? remoteData.objectives : tiDspCoe.objectives;
-  const labDevelopment = remoteData?.labDevelopment && remoteData.labDevelopment.length > 0 ? remoteData.labDevelopment : tiDspCoe.labDevelopment;
-  const societalImpact = remoteData?.societalImpact && remoteData.societalImpact.length > 0 ? remoteData.societalImpact : tiDspCoe.societalImpact;
+  const mission = Array.isArray(remoteData?.mission) ? remoteData.mission : tiDspCoe.mission;
+  const objectives = Array.isArray(remoteData?.objectives) ? remoteData.objectives : tiDspCoe.objectives;
+  const labDevelopment = Array.isArray(remoteData?.labDevelopment) ? remoteData.labDevelopment : tiDspCoe.labDevelopment;
+  const societalImpact = Array.isArray(remoteData?.societalImpact) ? remoteData.societalImpact : tiDspCoe.societalImpact;
   const researchOutputs = remoteData?.researchOutputs || tiDspCoe.researchOutputs;
   const trainingActivities = remoteData?.trainingActivities || tiDspCoe.trainingActivities;
-  const keyHighlights = remoteData?.keyHighlights && remoteData.keyHighlights.length > 0 ? remoteData.keyHighlights : tiDspCoe.keyHighlights;
-  const facilitiesEquipment = remoteData?.facilitiesEquipment && remoteData.facilitiesEquipment.length > 0 ? remoteData.facilitiesEquipment : tiDspCoe.facilitiesEquipment;
+  const keyHighlights = Array.isArray(remoteData?.keyHighlights) ? remoteData.keyHighlights : tiDspCoe.keyHighlights;
+  const facilitiesEquipment = Array.isArray(remoteData?.facilitiesEquipment) ? remoteData.facilitiesEquipment : tiDspCoe.facilitiesEquipment;
   const industryAssociation = remoteData?.industryAssociation || tiDspCoe.industryAssociation;
   const trainingResearch = remoteData?.trainingResearch || tiDspCoe.trainingResearch;
   const additionalSections = remoteData?.additionalSections || [];
   const team = {
     inCharge: remoteData?.team?.inCharge?.name ? remoteData.team.inCharge : tiDspCoe.team.inCharge,
-    facultyMembers: remoteData?.team?.facultyMembers && remoteData.team.facultyMembers.length > 0 ? remoteData.team.facultyMembers : tiDspCoe.team.facultyMembers,
+    facultyMembers: Array.isArray(remoteData?.team?.facultyMembers) ? remoteData.team.facultyMembers : tiDspCoe.team.facultyMembers,
   };
   const collaborations = remoteData?.collaborations || {
     title: 'Collaborations [National / International]',
@@ -99,7 +99,7 @@ export default function TiDspPage({
     photos: [],
   };
 
-  const overviewParagraphs = remoteData?.overview && remoteData.overview.length > 0
+  const overviewParagraphs = Array.isArray(remoteData?.overview)
     ? remoteData.overview
     : item?.description?.textContent
     ? [item.description.textContent]
@@ -116,13 +116,13 @@ export default function TiDspPage({
     vision;
 
   const missionList =
-    (remoteData?.mission && remoteData.mission.length > 0 ? remoteData.mission : null) ||
+    (Array.isArray(remoteData?.mission) ? remoteData.mission : null) ||
     (item?.mission && hasCustomSectionContent(item.mission) && (item.mission.listText?.split('\n').filter(Boolean) || [item.mission.textContent || ''])) ||
     introBlocks.find((s) => s.id === 'mission')?.listText?.split('\n').filter(Boolean) ||
     mission;
 
   const objectivesList =
-    (remoteData?.objectives && remoteData.objectives.length > 0 ? remoteData.objectives : null) ||
+    (Array.isArray(remoteData?.objectives) ? remoteData.objectives : null) ||
     (item?.objectives && hasCustomSectionContent(item.objectives) && (item.objectives.listText?.split('\n').filter(Boolean) || [item.objectives.textContent || ''])) ||
     introBlocks.find((s) => s.id === 'objectives')?.listText?.split('\n').filter(Boolean) ||
     objectives;
@@ -151,7 +151,7 @@ export default function TiDspPage({
   };
 
   const effectiveCustomSections = (
-    remoteData?.customSections && remoteData.customSections.length > 0
+    Array.isArray(remoteData?.customSections)
       ? remoteData.customSections
       : customSections.length > 0
       ? customSections

@@ -400,7 +400,7 @@ export default function AssistiveTechContentAdmin() {
         const snap = await getDoc(doc(db, 'settings', 'assistiveTechLab'));
         if (snap.exists()) {
           const remote = snap.data() as Partial<AssistiveTechLabDoc>;
-          const defaultRosters: AtlStudentRosterYear[] = (remote.studentRosters && remote.studentRosters.length > 0)
+          const defaultRosters: AtlStudentRosterYear[] = (Array.isArray(remote.studentRosters))
             ? remote.studentRosters
             : [
                 { id: '2023-24', yearLabel: remote.studentsBenefitted?.yearLabel || assistiveTechLab.studentsBenefitted.yearLabel, type: 'batches', batches: remote.studentsBenefitted?.batches || assistiveTechLab.studentsBenefitted.batches },
@@ -408,7 +408,7 @@ export default function AssistiveTechContentAdmin() {
                 { id: '2025-26', yearLabel: 'ATL Selected Students (2025-26)', type: 'table', table: remote.selectedStudents2025 || assistiveTechLab.selectedStudents2025 },
               ];
 
-          const rawCustom: CustomSection[] = (remote.customSections && remote.customSections.length > 0)
+          const rawCustom: CustomSection[] = (Array.isArray(remote.customSections))
             ? remote.customSections
             : (assistiveTechLab.customSections || defaultAtlCustomSections || []);
 
@@ -446,19 +446,19 @@ export default function AssistiveTechContentAdmin() {
             },
             trainingByYear: remote.trainingByYear || assistiveTechLab.trainingByYear,
             studentRosters: defaultRosters,
-            exhibitionReports: (remote.exhibitionReports && remote.exhibitionReports.length > 0)
+            exhibitionReports: (Array.isArray(remote.exhibitionReports))
               ? remote.exhibitionReports
               : (assistiveTechLab.exhibitionReports || []),
-            exhibitionShowcases: (remote.exhibitionShowcases && remote.exhibitionShowcases.length > 0)
+            exhibitionShowcases: (Array.isArray(remote.exhibitionShowcases))
               ? remote.exhibitionShowcases
               : (assistiveTechLab.exhibitionShowcases || []),
-            atlOutcomes: (remote.atlOutcomes && remote.atlOutcomes.length > 0)
+            atlOutcomes: (Array.isArray(remote.atlOutcomes))
               ? remote.atlOutcomes
               : (assistiveTechLab.atlOutcomes || []),
-            clientVisits: (remote.clientVisits && remote.clientVisits.length > 0)
+            clientVisits: (Array.isArray(remote.clientVisits))
               ? remote.clientVisits
               : (assistiveTechLab.clientVisits || []),
-            innovationFairs: (remote.innovationFairs && remote.innovationFairs.length > 0)
+            innovationFairs: (Array.isArray(remote.innovationFairs))
               ? remote.innovationFairs
               : (assistiveTechLab.innovationFairs || []),
             customSections: rawCustom.filter((s) => {
