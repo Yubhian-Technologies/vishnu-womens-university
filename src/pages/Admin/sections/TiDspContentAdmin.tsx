@@ -279,36 +279,36 @@ export default function TiDspContentAdmin() {
         setForm({
           hero: { ...DEFAULT_STATE.hero, ...data.hero },
           aboutTitle: data.aboutTitle || DEFAULT_STATE.aboutTitle,
-          overview: data.overview && data.overview.length > 0 ? data.overview : DEFAULT_STATE.overview,
+          overview: Array.isArray(data.overview) ? data.overview : DEFAULT_STATE.overview,
           stats: { ...DEFAULT_STATE.stats, ...data.stats },
           vision: data.vision || DEFAULT_STATE.vision,
-          mission: data.mission && data.mission.length > 0 ? data.mission : DEFAULT_STATE.mission,
-          objectives: data.objectives && data.objectives.length > 0 ? data.objectives : DEFAULT_STATE.objectives,
-          labDevelopment: data.labDevelopment && data.labDevelopment.length > 0 ? data.labDevelopment : DEFAULT_STATE.labDevelopment,
-          societalImpact: data.societalImpact && data.societalImpact.length > 0 ? data.societalImpact : DEFAULT_STATE.societalImpact,
+          mission: Array.isArray(data.mission) ? data.mission : DEFAULT_STATE.mission,
+          objectives: Array.isArray(data.objectives) ? data.objectives : DEFAULT_STATE.objectives,
+          labDevelopment: Array.isArray(data.labDevelopment) ? data.labDevelopment : DEFAULT_STATE.labDevelopment,
+          societalImpact: Array.isArray(data.societalImpact) ? data.societalImpact : DEFAULT_STATE.societalImpact,
           researchOutputs: {
             title: data.researchOutputs?.title || DEFAULT_STATE.researchOutputs?.title,
             intro: data.researchOutputs?.intro || DEFAULT_STATE.researchOutputs?.intro,
-            areas: data.researchOutputs?.areas && data.researchOutputs.areas.length > 0 ? data.researchOutputs.areas : DEFAULT_STATE.researchOutputs?.areas,
-            publications: data.researchOutputs?.publications && data.researchOutputs.publications.length > 0 ? data.researchOutputs.publications : DEFAULT_STATE.researchOutputs?.publications,
+            areas: Array.isArray(data.researchOutputs?.areas) ? data.researchOutputs.areas : DEFAULT_STATE.researchOutputs?.areas,
+            publications: Array.isArray(data.researchOutputs?.publications) ? data.researchOutputs.publications : DEFAULT_STATE.researchOutputs?.publications,
           },
           trainingActivities: {
             title: data.trainingActivities?.title || DEFAULT_STATE.trainingActivities?.title,
-            activities: data.trainingActivities?.activities && data.trainingActivities.activities.length > 0 ? data.trainingActivities.activities : DEFAULT_STATE.trainingActivities?.activities,
+            activities: Array.isArray(data.trainingActivities?.activities) ? data.trainingActivities.activities : DEFAULT_STATE.trainingActivities?.activities,
           },
-          keyHighlights: data.keyHighlights && data.keyHighlights.length > 0 ? data.keyHighlights : DEFAULT_STATE.keyHighlights,
-          facilitiesEquipment: data.facilitiesEquipment && data.facilitiesEquipment.length > 0 ? data.facilitiesEquipment : DEFAULT_STATE.facilitiesEquipment,
+          keyHighlights: Array.isArray(data.keyHighlights) ? data.keyHighlights : DEFAULT_STATE.keyHighlights,
+          facilitiesEquipment: Array.isArray(data.facilitiesEquipment) ? data.facilitiesEquipment : DEFAULT_STATE.facilitiesEquipment,
           industryAssociation: { ...DEFAULT_STATE.industryAssociation, ...data.industryAssociation },
           trainingResearch: {
             title: data.trainingResearch?.title || DEFAULT_STATE.trainingResearch?.title,
-            paragraphs: data.trainingResearch?.paragraphs && data.trainingResearch.paragraphs.length > 0 ? data.trainingResearch.paragraphs : DEFAULT_STATE.trainingResearch?.paragraphs,
+            paragraphs: Array.isArray(data.trainingResearch?.paragraphs) ? data.trainingResearch.paragraphs : DEFAULT_STATE.trainingResearch?.paragraphs,
             archiveTitle: data.trainingResearch?.archiveTitle || DEFAULT_STATE.trainingResearch?.archiveTitle,
             workshopTitle: data.trainingResearch?.workshopTitle || DEFAULT_STATE.trainingResearch?.workshopTitle,
-            years: data.trainingResearch?.years && data.trainingResearch.years.length > 0 ? data.trainingResearch.years : DEFAULT_STATE.trainingResearch?.years,
+            years: Array.isArray(data.trainingResearch?.years) ? data.trainingResearch.years : DEFAULT_STATE.trainingResearch?.years,
           },
           team: {
             inCharge: { ...EMPTY_IN_CHARGE, ...DEFAULT_STATE.team?.inCharge, ...data.team?.inCharge },
-            facultyMembers: data.team?.facultyMembers && data.team.facultyMembers.length > 0 ? data.team.facultyMembers : DEFAULT_STATE.team?.facultyMembers,
+            facultyMembers: Array.isArray(data.team?.facultyMembers) ? data.team.facultyMembers : DEFAULT_STATE.team?.facultyMembers,
           },
           collaborations: {
             title: (data.collaborations?.title && data.collaborations.title.trim())
@@ -327,7 +327,7 @@ export default function TiDspContentAdmin() {
             paragraphs: resolvedPartnerParas.length > 0
               ? resolvedPartnerParas
               : (DEFAULT_STATE.partners?.paragraphs || []),
-            items: data.partners?.items && data.partners.items.length > 0 ? data.partners.items : DEFAULT_STATE.partners?.items,
+            items: Array.isArray(data.partners?.items) ? data.partners.items : DEFAULT_STATE.partners?.items,
           },
           customSections: (data.customSections || []).filter((s) => {
             const lower = (s.label || '').toLowerCase();

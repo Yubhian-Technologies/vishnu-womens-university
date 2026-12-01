@@ -204,56 +204,56 @@ export default function HpcLabContentAdmin() {
           },
           overviewBadge: data.overviewBadge || DEFAULT_STATE.overviewBadge,
           overviewTitle: data.overviewTitle || DEFAULT_STATE.overviewTitle,
-          paragraphs: data.paragraphs && data.paragraphs.length > 0 ? data.paragraphs : DEFAULT_STATE.paragraphs,
+          paragraphs: Array.isArray(data.paragraphs) ? data.paragraphs : DEFAULT_STATE.paragraphs,
           visionBadge: data.visionBadge || DEFAULT_STATE.visionBadge,
           visionTitle: data.visionTitle || DEFAULT_STATE.visionTitle,
           vision: data.vision || DEFAULT_STATE.vision,
           missionBadge: data.missionBadge || DEFAULT_STATE.missionBadge,
           missionTitle: data.missionTitle || DEFAULT_STATE.missionTitle,
-          mission: data.mission && data.mission.length > 0 ? data.mission : DEFAULT_STATE.mission,
+          mission: Array.isArray(data.mission) ? data.mission : DEFAULT_STATE.mission,
           objectivesBadge: data.objectivesBadge || DEFAULT_STATE.objectivesBadge,
           objectivesTitle: data.objectivesTitle || DEFAULT_STATE.objectivesTitle,
-          objectives: data.objectives && data.objectives.length > 0 ? data.objectives : DEFAULT_STATE.objectives,
+          objectives: Array.isArray(data.objectives) ? data.objectives : DEFAULT_STATE.objectives,
           fundedProjectsBadge: data.fundedProjectsBadge || DEFAULT_STATE.fundedProjectsBadge,
           fundedProjectsTitle: data.fundedProjectsTitle || DEFAULT_STATE.fundedProjectsTitle,
           fundedProjects:
-            data.fundedProjects && data.fundedProjects.length > 0
+            Array.isArray(data.fundedProjects)
               ? data.fundedProjects
               : DEFAULT_STATE.fundedProjects,
           facultyResearchBadge: data.facultyResearchBadge || DEFAULT_STATE.facultyResearchBadge,
           facultyResearchTitle: data.facultyResearchTitle || DEFAULT_STATE.facultyResearchTitle,
           facultyResearch:
-            data.facultyResearch && data.facultyResearch.length > 0
+            Array.isArray(data.facultyResearch)
               ? data.facultyResearch
               : DEFAULT_STATE.facultyResearch,
           outcomesBadge: data.outcomesBadge || DEFAULT_STATE.outcomesBadge,
           outcomesTitle: data.outcomesTitle || DEFAULT_STATE.outcomesTitle,
           outcomesSubtext: data.outcomesSubtext || DEFAULT_STATE.outcomesSubtext,
-          outcomes: data.outcomes && data.outcomes.length > 0 ? data.outcomes : DEFAULT_STATE.outcomes,
+          outcomes: Array.isArray(data.outcomes) ? data.outcomes : DEFAULT_STATE.outcomes,
           teamBadge: data.teamBadge || DEFAULT_STATE.teamBadge,
           teamTitle: data.teamTitle || DEFAULT_STATE.teamTitle,
           team: {
-            inCharge:
-              data.team?.inCharge && data.team.inCharge.length > 0
-                ? data.team.inCharge
-                : DEFAULT_STATE.team!.inCharge,
-            facultyMembers:
-              data.team?.facultyMembers && data.team.facultyMembers.length > 0
-                ? data.team.facultyMembers
-                : DEFAULT_STATE.team!.facultyMembers,
+            // An explicitly saved (even empty) array is the source of truth;
+            // defaults only apply when the field was never saved.
+            inCharge: Array.isArray(data.team?.inCharge)
+              ? data.team!.inCharge!
+              : DEFAULT_STATE.team!.inCharge,
+            facultyMembers: Array.isArray(data.team?.facultyMembers)
+              ? data.team!.facultyMembers!
+              : DEFAULT_STATE.team!.facultyMembers,
           },
           activitiesBadge: data.activitiesBadge || DEFAULT_STATE.activitiesBadge,
           activitiesTitle: data.activitiesTitle || DEFAULT_STATE.activitiesTitle,
-          activities: data.activities && data.activities.length > 0 ? data.activities : DEFAULT_STATE.activities,
+          activities: Array.isArray(data.activities) ? data.activities : DEFAULT_STATE.activities,
           highlightsBadge: data.highlightsBadge || DEFAULT_STATE.highlightsBadge,
           highlightsTitle: data.highlightsTitle || DEFAULT_STATE.highlightsTitle,
-          highlights: data.highlights && data.highlights.length > 0 ? data.highlights : DEFAULT_STATE.highlights,
+          highlights: Array.isArray(data.highlights) ? data.highlights : DEFAULT_STATE.highlights,
           facilitiesBadge: data.facilitiesBadge || DEFAULT_STATE.facilitiesBadge,
           facilitiesTitle: data.facilitiesTitle || DEFAULT_STATE.facilitiesTitle,
-          facilities: data.facilities && data.facilities.length > 0 ? data.facilities : DEFAULT_STATE.facilities,
+          facilities: Array.isArray(data.facilities) ? data.facilities : DEFAULT_STATE.facilities,
           partnersBadge: data.partnersBadge || DEFAULT_STATE.partnersBadge,
           partnersTitle: data.partnersTitle || DEFAULT_STATE.partnersTitle,
-          partners: data.partners && data.partners.length > 0 ? data.partners : DEFAULT_STATE.partners,
+          partners: Array.isArray(data.partners) ? data.partners : DEFAULT_STATE.partners,
           additionalSections: data.additionalSections || [],
         });
       }

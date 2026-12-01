@@ -44,11 +44,11 @@ export default function VsacPage({ item, sections }: VsacPageProps) {
     setZoomLevel(1);
   };
 
-  const rawParagraphs = remoteData?.paragraphs && remoteData.paragraphs.length > 0 ? remoteData.paragraphs : vsac.paragraphs;
+  const rawParagraphs = Array.isArray(remoteData?.paragraphs) ? remoteData.paragraphs : vsac.paragraphs;
   const rawVision = remoteData?.vision || vsac.vision;
-  const rawMission = remoteData?.mission && remoteData.mission.length > 0 ? remoteData.mission : vsac.mission;
-  const rawObjectives = remoteData?.objectives && remoteData.objectives.length > 0 ? remoteData.objectives : vsac.objectives;
-  const trainingResearch = remoteData?.trainingResearch && remoteData.trainingResearch.length > 0 ? remoteData.trainingResearch : vsac.trainingResearch;
+  const rawMission = Array.isArray(remoteData?.mission) ? remoteData.mission : vsac.mission;
+  const rawObjectives = Array.isArray(remoteData?.objectives) ? remoteData.objectives : vsac.objectives;
+  const trainingResearch = Array.isArray(remoteData?.trainingResearch) ? remoteData.trainingResearch : vsac.trainingResearch;
   const industryCollaboration = remoteData?.industryCollaboration || vsac.industryCollaboration;
   const additionalSections = remoteData?.additionalSections || [];
   const team = remoteData?.team || vsac.team;
