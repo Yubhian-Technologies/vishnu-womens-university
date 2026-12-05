@@ -291,7 +291,13 @@ export default function GovernanceDetail() {
                 <div style={{ marginTop: 'var(--space-8)' }}>
                   <CustomSectionsIntro sections={customSections} />
                   <CustomSectionsGalleries sections={customSections} />
-                  <CustomSectionsAccordion sections={customSections.filter((s) => s.placement !== 'intro' && s.contentType !== 'gallery')} />
+                  {item.slug === 'board-of-management' ? (
+                    customSections
+                      .filter((s) => s.placement !== 'intro' && s.contentType !== 'gallery' && hasCustomSectionContent(s))
+                      .map((s, i) => <SectionSubtree key={`${s.id}-${i}`} section={s} />)
+                  ) : (
+                    <CustomSectionsAccordion sections={customSections.filter((s) => s.placement !== 'intro' && s.contentType !== 'gallery')} />
+                  )}
                 </div>
               )}
             </div>
