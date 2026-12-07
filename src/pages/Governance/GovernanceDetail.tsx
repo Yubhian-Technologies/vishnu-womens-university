@@ -225,8 +225,8 @@ export default function GovernanceDetail() {
         <div className="container">
           <div className={highlights.length > 0 || item.slug === 'iqac-committee' ? 'detail-grid' : ''}>
             <div>
-              <h2 className="section-title" style={{ fontSize: '1.75rem' }}>
-                {item.title.toLowerCase().startsWith('about ') ? item.title : `About ${item.title}`}
+              <h2 className="section-title" style={{ fontSize: '1.75rem', ...(item.slug === 'board-of-management' || item.category === 'committees' ? { textAlign: 'center' } : {}) }}>
+                {item.slug === 'board-of-management' || item.category === 'committees' || item.title.toLowerCase().startsWith('about ') ? item.title : `About ${item.title}`}
               </h2>
               {intro && (
                 <p style={{ fontSize: 'var(--text-lg)', color: 'var(--color-text)', lineHeight: 1.75, marginBottom: 'var(--space-5)' }}>
@@ -291,7 +291,7 @@ export default function GovernanceDetail() {
                 <div style={{ marginTop: 'var(--space-8)' }}>
                   <CustomSectionsIntro sections={customSections} />
                   <CustomSectionsGalleries sections={customSections} />
-                  {item.slug === 'board-of-management' ? (
+                  {item.slug === 'board-of-management' || item.category === 'committees' ? (
                     customSections
                       .filter((s) => s.placement !== 'intro' && s.contentType !== 'gallery' && hasCustomSectionContent(s))
                       .map((s, i) => <SectionSubtree key={`${s.id}-${i}`} section={s} />)
