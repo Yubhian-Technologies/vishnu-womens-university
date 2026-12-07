@@ -96,6 +96,32 @@ export default function ItemHeroImagesAdmin({
     });
   };
 
+  const removeImage = async (item: WithId, bannerPage: string | null) => {
+    if (!confirm(`Remove hero image for "${getLabel(item)}"?`)) return;
+    setUploadingId(item.id);
+    try {
+      if (bannerPage) {
+        const existing = pageBanners.find((b) => b.page === bannerPage);
+        const prevPath = existing?.storagePath;
+        if (existing) {
+          await updateDoc(doc(db, 'banners', existing.id), { imageUrl: '', storagePath: '' });
+        }
+        if (prevPath) await deleteFile(prevPath).catch(() => {});
+      } else {
+        const prevPath = item[storagePathField] as string | undefined;
+        await updateDoc(doc(db, collectionName, item.id), {
+          [imageField]: '',
+          [storagePathField]: '',
+        });
+        if (prevPath) await deleteFile(prevPath).catch(() => {});
+      }
+    } catch (e) {
+      alert(`Couldn't remove image: ${(e as Error).message}`);
+    } finally {
+      setUploadingId(null);
+    }
+  };
+
   if (loading) {
     return <div className="admin-card"><p className="admin-loading">Loading…</p></div>;
   }
@@ -167,7 +193,7 @@ export default function ItemHeroImagesAdmin({
                   </span>
                 )}
               </div>
-              <div className="admin-image-card__actions">
+              <div className="admin-image-card__actions" style={{ flexWrap: 'wrap' }}>
                 <label className="admin-btn admin-btn--sm" style={{ opacity: uploadingId !== null ? 0.5 : 1 }}>
                   {uploadingId === item.id ? 'Uploading…' : imageUrl ? 'Change Image' : 'Add Image'}
                   <input
@@ -182,6 +208,16 @@ export default function ItemHeroImagesAdmin({
                     }}
                   />
                 </label>
+                {imageUrl && (
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn--sm admin-btn--danger"
+                    disabled={uploadingId !== null}
+                    onClick={() => removeImage(item, bannerPage)}
+                  >
+                    Remove
+                  </button>
+                )}
               </div>
             </div>
           );

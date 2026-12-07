@@ -36,6 +36,18 @@ const SUPPRESS_ABOUT_SLUGS = new Set(['quality-parameters', 'annual-reports']);
 const SUPPRESS_HIGHLIGHTS_SLUGS = new Set(['quality-parameters', 'iqac-committee', 'annual-reports']);
 const SUPPRESS_OUTCOMES_SLUGS = new Set(['quality-parameters', 'annual-reports']);
 
+const PLAIN_GOV_SLUGS = new Set([
+  'board-of-management',
+  'academic-council',
+  'idp',
+  'planning-and-monitoring-board',
+  'planning-monitoring-board',
+  'planning-and-monitoring-committee',
+  'planning-monitoring-committee',
+  'board-of-studies',
+  'finance-committee',
+]);
+
 const IQAC_COMMITTEE_SIDEBAR_ITEMS: { label: string; path: string }[] = [
   { label: 'College Academic Committee', path: '/governance/college-academic-committee' },
   { label: 'Internal Quality Assurance Cell', path: '/governance/internal-quality-assurance-cell' },
@@ -131,7 +143,7 @@ export default function GovernanceDetail() {
 
   const { docs: faculty } = useOrderedCollection<FacultyDoc>('faculty', 'name');
   const { slides: heroSlides } = usePageBanners('governance-detail');
-  const heroImage = item?.heroImage || heroSlides[0]?.imageUrl;
+  const heroImage = slug === 'idp' || item?.slug === 'idp' ? '' : (item?.heroImage || heroSlides[0]?.imageUrl);
 
   useEffect(() => {
     if (item) document.title = `${item.title} | Vishnu Women's University`;
@@ -165,20 +177,28 @@ export default function GovernanceDetail() {
   const parsedTable = parseStructuredTable(item.tableText);
   const tableSections = item.slug === 'board-of-studies'
     ? parsedTable.map((section) => {
-        const dept = BOS_DEPARTMENT_MAP[section.title];
-        const deptFaculty = dept ? faculty.filter((f) => f.department === dept) : [];
-        if (deptFaculty.length === 0) return section;
+      const dept = BOS_DEPARTMENT_MAP[section.title];
+      const deptFaculty = dept ? faculty.filter((f) => f.department === dept) : [];
+      if (deptFaculty.length === 0) return section;
 
-        const staticRows = section.rows.filter((r) => !r.name.toLowerCase().startsWith('faculty member'));
-        const facultyRows = deptFaculty.map((f) => ({ name: f.name, role: f.designation, notes: '' }));
-        return { ...section, rows: [...staticRows, ...facultyRows] };
-      })
+      const staticRows = section.rows.filter((r) => !r.name.toLowerCase().startsWith('faculty member'));
+      const facultyRows = deptFaculty.map((f) => ({ name: f.name, role: f.designation, notes: '' }));
+      return { ...section, rows: [...staticRows, ...facultyRows] };
+    })
     : parsedTable;
 
   const categoryLabel =
     item.category === 'governance' ? 'Governance'
-    : item.category === 'committees' ? 'Committees'
-    : 'IQAC';
+      : item.category === 'committees' ? 'Committees'
+        : 'IQAC';
+
+  const normalizedTitle = item.title.trim().toLowerCase().replace(/\s*&\s*/g, ' and ');
+  const isPlainGovPage =
+    item.category === 'committees' ||
+    item.category === 'iqac' ||
+    PLAIN_GOV_SLUGS.has(item.slug) ||
+    normalizedTitle === 'planning and monitoring board' ||
+    normalizedTitle === 'planning and monitoring committee';
 
   return (
     <main className="page-wrapper">
@@ -225,8 +245,8 @@ export default function GovernanceDetail() {
         <div className="container">
           <div className={highlights.length > 0 || item.slug === 'iqac-committee' ? 'detail-grid' : ''}>
             <div>
-              <h2 className="section-title" style={{ fontSize: '1.75rem', ...(item.slug === 'board-of-management' || item.category === 'committees' ? { textAlign: 'center' } : {}) }}>
-                {item.slug === 'board-of-management' || item.category === 'committees' || item.title.toLowerCase().startsWith('about ') ? item.title : `About ${item.title}`}
+              <h2 className="section-title" style={{ fontSize: '1.75rem', ...(isPlainGovPage ? { textAlign: 'center' } : {}) }}>
+                {isPlainGovPage || item.title.toLowerCase().startsWith('about ') ? item.title : `About ${item.title}`}
               </h2>
               {intro && (
                 <p style={{ fontSize: 'var(--text-lg)', color: 'var(--color-text)', lineHeight: 1.75, marginBottom: 'var(--space-5)' }}>
@@ -240,7 +260,7 @@ export default function GovernanceDetail() {
                   <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--color-primary)', marginBottom: 'var(--space-3)' }}>
                     {block.label}
                   </h3>
-                  <SectionSubtree section={block} />
+                  <SectionSubtree section={block} paginate={false} />
                 </div>
               ))}
 
@@ -262,7 +282,7 @@ export default function GovernanceDetail() {
                         return (
                           <li key={li} style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)' }}>
                             <span style={{ width: 20, height: 20, borderRadius: '50%', background: 'var(--color-accent)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 3 }}>
-                              <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                              <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                             </span>
                             <span style={{ fontSize: 'var(--text-base)', color: 'var(--color-text-light)', lineHeight: 1.75 }}>
                               {label && <strong style={{ color: 'var(--color-primary)' }}>{label}: </strong>}
@@ -289,14 +309,14 @@ export default function GovernanceDetail() {
               {/* Differentiators-style Custom Sections (Intro & Accordion & Galleries) */}
               {customSections.length > 0 && (
                 <div style={{ marginTop: 'var(--space-8)' }}>
-                  <CustomSectionsIntro sections={customSections} />
+                  <CustomSectionsIntro sections={customSections} paginate={false} />
                   <CustomSectionsGalleries sections={customSections} />
-                  {item.slug === 'board-of-management' || item.category === 'committees' ? (
+                  {isPlainGovPage ? (
                     customSections
                       .filter((s) => s.placement !== 'intro' && s.contentType !== 'gallery' && hasCustomSectionContent(s))
-                      .map((s, i) => <SectionSubtree key={`${s.id}-${i}`} section={s} />)
+                      .map((s, i) => <SectionSubtree key={`${s.id}-${i}`} section={s} paginate={false} />)
                   ) : (
-                    <CustomSectionsAccordion sections={customSections.filter((s) => s.placement !== 'intro' && s.contentType !== 'gallery')} />
+                    <CustomSectionsAccordion sections={customSections.filter((s) => s.placement !== 'intro' && s.contentType !== 'gallery')} paginate={false} />
                   )}
                 </div>
               )}
@@ -331,7 +351,7 @@ export default function GovernanceDetail() {
                         {highlights.map((h) => (
                           <li key={h} style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)' }}>
                             <span style={{ width: 20, height: 20, borderRadius: '50%', background: 'var(--color-accent)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>
-                              <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                              <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                             </span>
                             <span style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text)', lineHeight: 1.5 }}>{renderBold(h)}</span>
                           </li>
