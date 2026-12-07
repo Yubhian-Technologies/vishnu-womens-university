@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { doc, getDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { setDoc, addDoc, updateDoc, deleteDoc } from '../../../lib/auditLog';
+import { setDoc, addDoc, updateDoc, deleteDoc, AuditedWriteBatch } from '../../../lib/auditLog';
 import { db } from '../../../lib/firebase';
 import { useOrderedCollection } from '../../../hooks/useCollection';
 import { CONTENT_ICON_NAMES, resolveContentIcon } from '../../../lib/contentIcons';
@@ -61,8 +61,8 @@ export interface ContentBlockDoc {
 // admin editor existed, so the public page renders identically until an
 // admin saves a change.
 export const DEFAULT_VISION_MISSION_CONTENT: VisionMissionContentDoc = {
-  visionStatement: 'To emerge as a globally benchmarked, women-centric university that advances the Sustainable Development Goals (SDGs) through academic excellence, ethical leadership, and transformative innovation—empowering women to shape an equitable, sustainable, and resilient world.',
-  missionIntro: 'To advance knowledge and women’s education through academic excellence, research, innovation and responsible engagement with society. We are committed to equity, sustainability, global collaboration and the development of graduates who are prepared to contribute with competence and integrity.',
+  visionStatement: 'Empowering women to transform the world through excellence in education, research and innovation.',
+  missionIntro: '',
   valuesHeading: 'What We Stand For',
   valuesDesc: 'The values that guide our teaching, research and engagement.',
   galleryTitle: 'Where Purpose Meets Practice',
@@ -90,6 +90,63 @@ export const DEFAULT_VISION_MISSION_CONTENT: VisionMissionContentDoc = {
 export const VISION_MISSION_CONTENT_COLLECTION = 'settings';
 export const VISION_MISSION_CONTENT_DOC_ID = 'visionMissionContent';
 
+export interface DefaultVisionMissionItem {
+  id: string;
+  title: string;
+  desc: string;
+}
+
+export const DEFAULT_MISSION_POINTS: DefaultVisionMissionItem[] = [
+  {
+    id: 'default-mission-1',
+    title: 'Holistic Education:',
+    desc: 'Learner-centred, multidisciplinary education grounded in ethics, hands-on learning and lifelong learning.',
+  },
+  {
+    id: 'default-mission-2',
+    title: 'Women’s Empowerment:',
+    desc: 'Inclusive education and equitable opportunities to nurture confident, independent and capable women.',
+  },
+  {
+    id: 'default-mission-3',
+    title: 'Impactful Research:',
+    desc: "Research, innovation and entrepreneurship that solve regional and global problems and build women's leadership.",
+  },
+  {
+    id: 'default-mission-4',
+    title: 'Digital and Green Future:',
+    desc: 'Responsible use of emerging technologies, with sustainability and climate responsibility built into everything we do.',
+  },
+  {
+    id: 'default-mission-5',
+    title: 'Meaningful Collaborations:',
+    desc: 'Active partnerships with academia, industry and communities to create knowledge and sustainable solutions.',
+  },
+  {
+    id: 'default-mission-6',
+    title: 'Responsible Governance:',
+    desc: 'Promoting transparency, accountability, participation and institutional excellence.',
+  },
+  {
+    id: 'default-mission-7',
+    title: 'Women Leaders for Society:',
+    desc: 'Career-ready, ethical and confident women who serve society with competence and compassion.',
+  },
+];
+
+export const DEFAULT_GOALS: DefaultVisionMissionItem[] = [
+  { id: 'default-goal-1', title: 'To attain global recognition for excellence in women’s education, research and innovation.', desc: '' },
+  { id: 'default-goal-2', title: 'To expand educational opportunities for women across the globe, ensuring inclusive development, transforming lives and empowering them to contribute to nation-building.', desc: '' },
+  { id: 'default-goal-3', title: 'To establish world-class infrastructure and provide excellent academic, residential and campus support services.', desc: '' },
+  { id: 'default-goal-4', title: 'To offer flexible, multidisciplinary and enriched curricula aligned with evolving global and industry needs.', desc: '' },
+  { id: 'default-goal-5', title: 'To ensure excellence in teaching and learning through qualified faculty and an optimal faculty–student ratio.', desc: '' },
+  { id: 'default-goal-6', title: 'To foster a vibrant ecosystem for research, innovation, entrepreneurship and knowledge creation.', desc: '' },
+  { id: 'default-goal-7', title: 'To strengthen national and international academic, research and industry collaborations.', desc: '' },
+  { id: 'default-goal-8', title: 'To develop flagship academic and research programmes and nurture talent to address regional strengths, emerging opportunities and industry needs.', desc: '' },
+  { id: 'default-goal-9', title: 'To drive regional and community development through knowledge sharing, consultancy, skill development and innovative solutions.', desc: '' },
+  { id: 'default-goal-10', title: 'To create a sustainable, inclusive and technology-enabled campus that promotes holistic development.', desc: '' },
+];
+
 export default function VisionMissionContentAdmin() {
   const [data, setData] = useState<VisionMissionContentDoc>(DEFAULT_VISION_MISSION_CONTENT);
   const [loading, setLoading] = useState(true);
@@ -99,9 +156,12 @@ export default function VisionMissionContentAdmin() {
   // Fetch content blocks real-time
   const { docs: allContentBlocks } = useOrderedCollection<ContentBlockDoc>('contentBlocks', 'order');
 
-  // Filter mission points and core values for vision-mission page
+  // Filter mission points, goals, and core values for vision-mission page
   const missionPoints = allContentBlocks.filter(
     (b) => b.page === 'vision-mission' && b.section === 'missionPoints'
+  );
+  const goals = allContentBlocks.filter(
+    (b) => b.page === 'vision-mission' && b.section === 'goals'
   );
   const coreValues = allContentBlocks.filter(
     (b) => b.page === 'vision-mission' && b.section === 'values'
@@ -109,9 +169,16 @@ export default function VisionMissionContentAdmin() {
 
   // Inline editor state for Mission Points
   const [editingMissionId, setEditingMissionId] = useState<string | null>(null);
-  const [missionFormTitle, setMissionFormTitle] = useState('');
+  const [missionForm, setMissionForm] = useState<{ title: string; desc: string }>({ title: '', desc: '' });
   const [isAddingMission, setIsAddingMission] = useState(false);
-  const [newMissionTitle, setNewMissionTitle] = useState('');
+  const [newMissionForm, setNewMissionForm] = useState<{ title: string; desc: string }>({ title: '', desc: '' });
+  const [seedingSection, setSeedingSection] = useState<'missionPoints' | 'goals' | null>(null);
+
+  // Inline editor state for Goals
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  const [goalFormTitle, setGoalFormTitle] = useState('');
+  const [isAddingGoal, setIsAddingGoal] = useState(false);
+  const [newGoalTitle, setNewGoalTitle] = useState('');
 
   // Inline editor state for Core Values
   const [editingValueId, setEditingValueId] = useState<string | null>(null);
@@ -179,23 +246,74 @@ export default function VisionMissionContentAdmin() {
     set('qualityItems', data.qualityItems.filter((_, i) => i !== idx));
   };
 
+  // --- SHARED CONTENT BLOCK HELPERS (Mission & Goals) ---
+  const moveBlock = async (items: ContentBlockDoc[], index: number, direction: 'up' | 'down') => {
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= items.length) return;
+    const current = items[index];
+    const target = items[targetIdx];
+    const nextCurrentOrder = target.order === current.order
+      ? (direction === 'up' ? current.order - 1 : current.order + 1)
+      : target.order;
+    try {
+      await updateDoc(doc(db, 'contentBlocks', current.id), { order: nextCurrentOrder });
+      await updateDoc(doc(db, 'contentBlocks', target.id), { order: current.order });
+    } catch (err) {
+      alert(`Failed to reorder: ${(err as Error).message}`);
+    }
+  };
+
+  const seedSectionDefaults = async (
+    section: 'missionPoints' | 'goals',
+    existing: ContentBlockDoc[],
+    defaults: DefaultVisionMissionItem[],
+    label: string
+  ) => {
+    if (existing.length > 0 && !confirm(`Replace the ${existing.length} existing ${label} with the ${defaults.length} updated document items?`)) {
+      return;
+    }
+    setSeedingSection(section);
+    try {
+      const batch = new AuditedWriteBatch(db);
+      existing.forEach((b) => batch.delete(doc(db, 'contentBlocks', b.id)));
+      defaults.forEach((item, i) => {
+        batch.set(doc(collection(db, 'contentBlocks')), {
+          page: 'vision-mission',
+          section,
+          value: '',
+          title: item.title,
+          desc: item.desc,
+          icon: '',
+          slug: '',
+          order: i + 1,
+          createdAt: serverTimestamp(),
+        });
+      });
+      await batch.commit();
+    } catch (err) {
+      alert(`Failed to load ${label}: ${(err as Error).message}`);
+    } finally {
+      setSeedingSection(null);
+    }
+  };
+
   // --- MISSION POINTS CRUD ---
   const handleAddMissionPoint = async () => {
-    if (!newMissionTitle.trim()) return alert('Mission point text is required.');
+    if (!newMissionForm.title.trim()) return alert('Mission heading/label is required.');
     try {
       const nextOrder = missionPoints.length > 0 ? Math.max(...missionPoints.map((m) => m.order || 0)) + 1 : 1;
       await addDoc(collection(db, 'contentBlocks'), {
         page: 'vision-mission',
         section: 'missionPoints',
         value: '',
-        title: newMissionTitle.trim(),
-        desc: '',
+        title: newMissionForm.title.trim(),
+        desc: newMissionForm.desc.trim(),
         icon: '',
         slug: '',
         order: nextOrder,
         createdAt: serverTimestamp(),
       });
-      setNewMissionTitle('');
+      setNewMissionForm({ title: '', desc: '' });
       setIsAddingMission(false);
     } catch (err) {
       alert(`Failed to add mission point: ${(err as Error).message}`);
@@ -203,9 +321,12 @@ export default function VisionMissionContentAdmin() {
   };
 
   const handleSaveMissionEdit = async (id: string) => {
-    if (!missionFormTitle.trim()) return alert('Mission point text is required.');
+    if (!missionForm.title.trim()) return alert('Mission heading/label is required.');
     try {
-      await updateDoc(doc(db, 'contentBlocks', id), { title: missionFormTitle.trim() });
+      await updateDoc(doc(db, 'contentBlocks', id), {
+        title: missionForm.title.trim(),
+        desc: missionForm.desc.trim(),
+      });
       setEditingMissionId(null);
     } catch (err) {
       alert(`Failed to update mission point: ${(err as Error).message}`);
@@ -221,16 +342,45 @@ export default function VisionMissionContentAdmin() {
     }
   };
 
-  const handleMoveMission = async (index: number, direction: 'up' | 'down') => {
-    const targetIdx = direction === 'up' ? index - 1 : index + 1;
-    if (targetIdx < 0 || targetIdx >= missionPoints.length) return;
-    const current = missionPoints[index];
-    const target = missionPoints[targetIdx];
+  // --- GOALS CRUD ---
+  const handleAddGoal = async () => {
+    if (!newGoalTitle.trim()) return alert('Goal text is required.');
     try {
-      await updateDoc(doc(db, 'contentBlocks', current.id), { order: target.order });
-      await updateDoc(doc(db, 'contentBlocks', target.id), { order: current.order });
+      const nextOrder = goals.length > 0 ? Math.max(...goals.map((g) => g.order || 0)) + 1 : 1;
+      await addDoc(collection(db, 'contentBlocks'), {
+        page: 'vision-mission',
+        section: 'goals',
+        value: '',
+        title: newGoalTitle.trim(),
+        desc: '',
+        icon: '',
+        slug: '',
+        order: nextOrder,
+        createdAt: serverTimestamp(),
+      });
+      setNewGoalTitle('');
+      setIsAddingGoal(false);
     } catch (err) {
-      alert(`Failed to reorder: ${(err as Error).message}`);
+      alert(`Failed to add goal: ${(err as Error).message}`);
+    }
+  };
+
+  const handleSaveGoalEdit = async (id: string) => {
+    if (!goalFormTitle.trim()) return alert('Goal text is required.');
+    try {
+      await updateDoc(doc(db, 'contentBlocks', id), { title: goalFormTitle.trim() });
+      setEditingGoalId(null);
+    } catch (err) {
+      alert(`Failed to update goal: ${(err as Error).message}`);
+    }
+  };
+
+  const handleDeleteGoal = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this goal?')) return;
+    try {
+      await deleteDoc(doc(db, 'contentBlocks', id));
+    } catch (err) {
+      alert(`Failed to delete goal: ${(err as Error).message}`);
     }
   };
 
@@ -336,10 +486,11 @@ export default function VisionMissionContentAdmin() {
           </strong>
           <a href="#sec-vision" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>1. Vision</a> •
           <a href="#sec-mission" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>2. Mission</a> •
-          <a href="#sec-values" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>3. Core Values</a> •
-          <a href="#sec-gallery" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>4. Values in Action Gallery</a> •
-          <a href="#sec-quality" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>5. Quality Policy</a> •
-          <a href="#sec-cta" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>6. Closing CTA</a>
+          <a href="#sec-goals" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>3. Goals</a> •
+          <a href="#sec-values" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>4. Core Values</a> •
+          <a href="#sec-gallery" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>5. Values in Action Gallery</a> •
+          <a href="#sec-quality" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>6. Quality Policy</a> •
+          <a href="#sec-cta" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>7. Closing CTA</a>
         </div>
 
         {/* HERO BANNER NOTE */}
@@ -368,27 +519,40 @@ export default function VisionMissionContentAdmin() {
 
         {/* 2. MISSION SECTION */}
         <div id="sec-mission" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '1.25rem', marginBottom: '1.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.75rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Compass size={18} color="#0284c7" />
               <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>2. Mission Section</h3>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsAddingMission(true)}
-              className="admin-btn admin-btn--sm admin-btn--primary"
-            >
-              <Plus size={14} /> Add Mission Point
-            </button>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => seedSectionDefaults('missionPoints', missionPoints, DEFAULT_MISSION_POINTS, 'mission points')}
+                disabled={seedingSection === 'missionPoints'}
+                className="admin-btn admin-btn--sm admin-btn--ghost"
+              >
+                <RotateCcw size={14} /> {seedingSection === 'missionPoints' ? 'Loading...' : 'Load Document Defaults (7)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsAddingMission(true)}
+                className="admin-btn admin-btn--sm admin-btn--primary"
+              >
+                <Plus size={14} /> Add Mission Point
+              </button>
+            </div>
           </div>
 
           <div className="admin-field" style={{ marginBottom: '1.25rem' }}>
-            <label style={{ fontWeight: 600 }}>Mission Intro Paragraph</label>
+            <label style={{ fontWeight: 600 }}>Mission Intro Paragraph (Optional)</label>
+            <p className="admin-field__hint" style={{ marginBottom: '0.4rem' }}>
+              Leave blank to display only the structured Mission items (matching the document format).
+            </p>
             <textarea
               value={data.missionIntro}
               onChange={(e) => set('missionIntro', e.target.value)}
               className="admin-input"
-              rows={3}
+              rows={2}
               style={{ width: '100%', fontFamily: 'inherit' }}
             />
           </div>
@@ -397,7 +561,7 @@ export default function VisionMissionContentAdmin() {
             Dynamic Mission Points ({missionPoints.length})
           </h4>
           <p className="admin-field__hint" style={{ marginBottom: '0.75rem' }}>
-            These points appear numbered sequentially on the public Mission section. Also accessible under Page Content Blocks (Vision &amp; Mission — Mission Points).
+            Each point has a heading/label (e.g. <em>Holistic Education:</em>) and description. Also accessible under Page Content Blocks (Vision &amp; Mission — Mission Points).
           </p>
 
           {/* Add New Mission Form */}
@@ -409,10 +573,18 @@ export default function VisionMissionContentAdmin() {
                   <X size={16} />
                 </button>
               </div>
+              <input
+                type="text"
+                value={newMissionForm.title}
+                onChange={(e) => setNewMissionForm((p) => ({ ...p, title: e.target.value }))}
+                placeholder="Heading / Label (e.g. Holistic Education:)"
+                className="admin-input"
+                style={{ width: '100%', marginBottom: '0.5rem', fontWeight: 600 }}
+              />
               <textarea
-                value={newMissionTitle}
-                onChange={(e) => setNewMissionTitle(e.target.value)}
-                placeholder="Enter mission point text..."
+                value={newMissionForm.desc}
+                onChange={(e) => setNewMissionForm((p) => ({ ...p, desc: e.target.value }))}
+                placeholder="Mission description..."
                 className="admin-input"
                 rows={2}
                 style={{ width: '100%', marginBottom: '0.5rem', fontFamily: 'inherit' }}
@@ -426,7 +598,9 @@ export default function VisionMissionContentAdmin() {
 
           {/* Mission Points List */}
           {missionPoints.length === 0 ? (
-            <p style={{ fontStyle: 'italic', color: '#64748b', fontSize: '0.85rem' }}>No mission points added yet. Click "Add Mission Point" above to create one.</p>
+            <p style={{ fontStyle: 'italic', color: '#64748b', fontSize: '0.85rem' }}>
+              No mission points saved in database yet (the public page shows the 7 default document items). Click &quot;Load Document Defaults (7)&quot; or &quot;Add Mission Point&quot; above to customize them.
+            </p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {missionPoints.map((point, idx) => {
@@ -441,9 +615,18 @@ export default function VisionMissionContentAdmin() {
 
                     {isEditing ? (
                       <div style={{ flex: 1 }}>
+                        <input
+                          type="text"
+                          value={missionForm.title}
+                          onChange={(e) => setMissionForm((p) => ({ ...p, title: e.target.value }))}
+                          placeholder="Heading / Label (e.g. Holistic Education:)"
+                          className="admin-input"
+                          style={{ width: '100%', marginBottom: '0.4rem', fontWeight: 600 }}
+                        />
                         <textarea
-                          value={missionFormTitle}
-                          onChange={(e) => setMissionFormTitle(e.target.value)}
+                          value={missionForm.desc}
+                          onChange={(e) => setMissionForm((p) => ({ ...p, desc: e.target.value }))}
+                          placeholder="Description..."
                           className="admin-input"
                           rows={2}
                           style={{ width: '100%', marginBottom: '0.5rem', fontFamily: 'inherit' }}
@@ -456,16 +639,17 @@ export default function VisionMissionContentAdmin() {
                     ) : (
                       <>
                         <div style={{ flex: 1, fontSize: '0.9rem', color: '#1e293b', lineHeight: 1.5 }}>
-                          {point.title}
+                          <strong style={{ color: '#0f172a' }}>{point.title}</strong>
+                          {point.desc ? <div style={{ color: '#475569', marginTop: '0.15rem' }}>{point.desc}</div> : null}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <button type="button" onClick={() => handleMoveMission(idx, 'up')} disabled={idx === 0} title="Move Up" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem' }}>
+                          <button type="button" onClick={() => moveBlock(missionPoints, idx, 'up')} disabled={idx === 0} title="Move Up" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem' }}>
                             <ArrowUp size={13} />
                           </button>
-                          <button type="button" onClick={() => handleMoveMission(idx, 'down')} disabled={idx === missionPoints.length - 1} title="Move Down" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem' }}>
+                          <button type="button" onClick={() => moveBlock(missionPoints, idx, 'down')} disabled={idx === missionPoints.length - 1} title="Move Down" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem' }}>
                             <ArrowDown size={13} />
                           </button>
-                          <button type="button" onClick={() => { setEditingMissionId(point.id); setMissionFormTitle(point.title); }} title="Edit" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem' }}>
+                          <button type="button" onClick={() => { setEditingMissionId(point.id); setMissionForm({ title: point.title, desc: point.desc || '' }); }} title="Edit" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem' }}>
                             <Edit2 size={13} />
                           </button>
                           <button type="button" onClick={() => handleDeleteMissionPoint(point.id)} title="Delete" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem', color: '#dc2626' }}>
@@ -481,12 +665,127 @@ export default function VisionMissionContentAdmin() {
           )}
         </div>
 
-        {/* 3. CORE VALUES SECTION */}
+        {/* 3. GOALS SECTION */}
+        <div id="sec-goals" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '1.25rem', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Target size={18} color="#0284c7" />
+              <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>3. Goals Section</h3>
+            </div>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => seedSectionDefaults('goals', goals, DEFAULT_GOALS, 'goals')}
+                disabled={seedingSection === 'goals'}
+                className="admin-btn admin-btn--sm admin-btn--ghost"
+              >
+                <RotateCcw size={14} /> {seedingSection === 'goals' ? 'Loading...' : 'Load Document Defaults (10)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsAddingGoal(true)}
+                className="admin-btn admin-btn--sm admin-btn--primary"
+              >
+                <Plus size={14} /> Add Goal
+              </button>
+            </div>
+          </div>
+
+          <h4 style={{ fontSize: '0.92rem', color: '#334155', marginBottom: '0.5rem' }}>
+            Dynamic Goals ({goals.length})
+          </h4>
+          <p className="admin-field__hint" style={{ marginBottom: '0.75rem' }}>
+            These goals appear numbered sequentially (1., 2., …) in the Goals section on the Vision &amp; Mission page. Also accessible under Page Content Blocks (Vision &amp; Mission — Goals).
+          </p>
+
+          {/* Add New Goal Form */}
+          {isAddingGoal && (
+            <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '8px', padding: '0.75rem', marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <strong style={{ fontSize: '0.85rem', color: '#0369a1' }}>New Goal</strong>
+                <button type="button" onClick={() => setIsAddingGoal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
+                  <X size={16} />
+                </button>
+              </div>
+              <textarea
+                value={newGoalTitle}
+                onChange={(e) => setNewGoalTitle(e.target.value)}
+                placeholder="Enter goal statement..."
+                className="admin-input"
+                rows={2}
+                style={{ width: '100%', marginBottom: '0.5rem', fontFamily: 'inherit' }}
+              />
+              <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                <button type="button" onClick={() => setIsAddingGoal(false)} className="admin-btn admin-btn--sm admin-btn--ghost">Cancel</button>
+                <button type="button" onClick={handleAddGoal} className="admin-btn admin-btn--sm admin-btn--primary"><Plus size={14} /> Add Goal</button>
+              </div>
+            </div>
+          )}
+
+          {/* Goals List */}
+          {goals.length === 0 ? (
+            <p style={{ fontStyle: 'italic', color: '#64748b', fontSize: '0.85rem' }}>
+              No goals saved in database yet (the public page shows the 10 default document goals). Click &quot;Load Document Defaults (10)&quot; or &quot;Add Goal&quot; above to customize them.
+            </p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {goals.map((goal, idx) => {
+                const isEditing = editingGoalId === goal.id;
+
+                return (
+                  <div key={goal.id} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0.75rem', display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+                    <span style={{ background: '#e0f2fe', color: '#0369a1', fontWeight: 700, fontSize: '0.8rem', padding: '0.2rem 0.5rem', borderRadius: '4px', minWidth: '32px', textAlign: 'center', marginTop: '2px' }}>
+                      {idx + 1}.
+                    </span>
+
+                    {isEditing ? (
+                      <div style={{ flex: 1 }}>
+                        <textarea
+                          value={goalFormTitle}
+                          onChange={(e) => setGoalFormTitle(e.target.value)}
+                          className="admin-input"
+                          rows={2}
+                          style={{ width: '100%', marginBottom: '0.5rem', fontFamily: 'inherit' }}
+                        />
+                        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                          <button type="button" onClick={() => setEditingGoalId(null)} className="admin-btn admin-btn--sm admin-btn--ghost">Cancel</button>
+                          <button type="button" onClick={() => handleSaveGoalEdit(goal.id)} className="admin-btn admin-btn--sm admin-btn--primary">Save</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div style={{ flex: 1, fontSize: '0.9rem', color: '#1e293b', lineHeight: 1.5 }}>
+                          {goal.title}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <button type="button" onClick={() => moveBlock(goals, idx, 'up')} disabled={idx === 0} title="Move Up" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem' }}>
+                            <ArrowUp size={13} />
+                          </button>
+                          <button type="button" onClick={() => moveBlock(goals, idx, 'down')} disabled={idx === goals.length - 1} title="Move Down" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem' }}>
+                            <ArrowDown size={13} />
+                          </button>
+                          <button type="button" onClick={() => { setEditingGoalId(goal.id); setGoalFormTitle(goal.title); }} title="Edit" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem' }}>
+                            <Edit2 size={13} />
+                          </button>
+                          <button type="button" onClick={() => handleDeleteGoal(goal.id)} title="Delete" className="admin-btn admin-btn--sm admin-btn--ghost" style={{ padding: '0.25rem 0.4rem', color: '#dc2626' }}>
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* 4. CORE VALUES SECTION */}
         <div id="sec-values" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '1.25rem', marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.75rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Award size={18} color="#0284c7" />
-              <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>3. Core Values Section</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>4. Core Values Section</h3>
             </div>
             <button
               type="button"
@@ -674,7 +973,7 @@ export default function VisionMissionContentAdmin() {
         <div id="sec-gallery" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '1.25rem', marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.5rem' }}>
             <Sparkles size={18} color="#0284c7" />
-            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>4. "Our Values in Action" Gallery Copy</h3>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>5. &quot;Our Values in Action&quot; Gallery Copy</h3>
           </div>
           <p className="admin-field__hint" style={{ marginBottom: '1rem' }}>
             Configures the heading and highlight points displayed next to the campus photo grid. Photos themselves can be managed under <em>Website Photos (page: vision-mission, section: main)</em>.
@@ -718,7 +1017,7 @@ export default function VisionMissionContentAdmin() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.75rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <ShieldCheck size={18} color="#0284c7" />
-              <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>5. Quality Policy Section</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>6. Quality Policy Section</h3>
             </div>
             <button
               type="button"
@@ -805,7 +1104,7 @@ export default function VisionMissionContentAdmin() {
         <div id="sec-cta" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '1.25rem', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.5rem' }}>
             <ExternalLink size={18} color="#0284c7" />
-            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>6. Closing Call-To-Action (CTA)</h3>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a' }}>7. Closing Call-To-Action (CTA)</h3>
           </div>
 
           <div className="admin-form-grid">

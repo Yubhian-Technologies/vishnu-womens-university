@@ -107,6 +107,57 @@
   transform: translateX(4px);
 }
 
+.vm-mission-table-wrap {
+  width: 100%;
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.vm-mission-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+  border-left: 1px solid #cbd5e1;
+  border-right: 1px solid #cbd5e1;
+}
+
+.vm-mission-table tbody tr {
+  border-bottom: 1px solid #cbd5e1;
+  transition: background-color 0.2s ease;
+}
+
+.vm-mission-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.vm-mission-table-heading {
+  width: 260px;
+  background: #f1f5f9;
+  border-right: 1px solid #cbd5e1;
+  padding: 1rem 1.35rem;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-align: left;
+  vertical-align: middle;
+  line-height: 1.45;
+}
+
+.vm-mission-table-desc {
+  background: var(--color-white);
+  padding: 1rem 1.5rem;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.vm-mission-table tbody tr:hover .vm-mission-table-desc {
+  background: #fafbfc;
+}
+
 .vm-mission-num {
   font-family: var(--font-sans);
   font-size: 0.86rem;
@@ -206,4 +257,20 @@
   .vm-values-grid { grid-template-columns: 1fr; }
   .vm-vision-box { padding: var(--space-6) var(--space-5); }
   .vm-mission-item { padding: 1.25rem 1rem; }
+  .vm-mission-table,
+  .vm-mission-table tbody,
+  .vm-mission-table tr,
+  .vm-mission-table-heading,
+  .vm-mission-table-desc {
+    display: block;
+    width: 100%;
+  }
+  .vm-mission-table-heading {
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+  }
+  .vm-mission-table-desc {
+    padding: 0.75rem 1rem 1rem;
+  }
 }

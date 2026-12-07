@@ -89,6 +89,7 @@ export const CONTENT_BLOCK_SECTIONS: { page: string; section: string; label: str
   // list here would just silently go stale again. Add/edit programs
   // instead — see buildPopularProgramsFromPrograms in Home.tsx.
   { page: 'vision-mission', section: 'missionPoints', label: 'Vision & Mission — Mission Points' },
+  { page: 'vision-mission', section: 'goals', label: 'Vision & Mission — Goals' },
   { page: 'vision-mission', section: 'values', label: 'Vision & Mission — Core Values' },
   { page: 'vision-mission', section: 'qualityPolicy', label: 'Vision & Mission — Quality Policy' },
   { page: 'careers', section: 'perks', label: 'Careers — Perks' },
