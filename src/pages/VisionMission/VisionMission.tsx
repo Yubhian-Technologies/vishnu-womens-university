@@ -11,7 +11,14 @@ import { PHOTO_NEEDED_PLACEHOLDER } from '../../lib/photoPlaceholder';
 import { resolveContentIcon } from '../../lib/contentIcons';
 import { renderBold } from '../../lib/boldText';
 import { useDocument } from '../../hooks/useDocument';
-import { DEFAULT_VISION_MISSION_CONTENT, VISION_MISSION_CONTENT_COLLECTION, VISION_MISSION_CONTENT_DOC_ID, type VisionMissionContentDoc } from '../Admin/sections/VisionMissionContentAdmin';
+import {
+  DEFAULT_VISION_MISSION_CONTENT,
+  DEFAULT_MISSION_POINTS,
+  DEFAULT_GOALS,
+  VISION_MISSION_CONTENT_COLLECTION,
+  VISION_MISSION_CONTENT_DOC_ID,
+  type VisionMissionContentDoc,
+} from '../Admin/sections/VisionMissionContentAdmin';
 
 const defaultInspirationPhotos = [
   // Slots 0-4: "Our Values in Action" PhotoGrid gallery
@@ -32,11 +39,25 @@ const defaultCoreValuesPhotos = [
   { src: PHOTO_NEEDED_PLACEHOLDER, alt: 'Social Responsibility', caption: '' },
 ];
 
+function splitMissionPoint(point: { title: string; desc?: string }): { heading: string; desc: string } {
+  const desc = point.desc?.trim() || '';
+  if (desc) return { heading: point.title.trim(), desc };
+  const raw = point.title.trim();
+  const colonIdx = raw.indexOf(':');
+  if (colonIdx > 0 && colonIdx < raw.length - 1) {
+    return { heading: raw.slice(0, colonIdx + 1).trim(), desc: raw.slice(colonIdx + 1).trim() };
+  }
+  return { heading: '', desc: raw };
+}
+
 export default function VisionMission() {
   const { data: remoteContent } = useDocument<VisionMissionContentDoc>(VISION_MISSION_CONTENT_COLLECTION, VISION_MISSION_CONTENT_DOC_ID);
   const content = { ...DEFAULT_VISION_MISSION_CONTENT, ...remoteContent };
   const missionPoints = useContentBlocks('vision-mission', 'missionPoints');
+  const goals = useContentBlocks('vision-mission', 'goals');
   const values = useContentBlocks('vision-mission', 'values');
+  const displayMissionPoints = missionPoints.length > 0 ? missionPoints : DEFAULT_MISSION_POINTS;
+  const displayGoals = goals.length > 0 ? goals : DEFAULT_GOALS;
   const visionMissionPhotos = useSitePhotos('vision-mission', 'main', defaultInspirationPhotos);
   const inspirationPhotos = visionMissionPhotos.slice(0, 5);
   const qualityPolicyImg = visionMissionPhotos[5];
@@ -99,25 +120,59 @@ export default function VisionMission() {
               <h2>Mission</h2>
             </div>
             <div className="vm-content">
-              <p className="vm-mission-intro">{renderBold(content.missionIntro)}</p>
-              <ul className="vm-mission-list">
-                {missionPoints.map((point, i) => {
-                  const num = String(i + 1).padStart(2, '0');
-                  return (
-                    <li key={point.id} className="vm-mission-item">
-                      <span className="vm-mission-num">{num}</span>
-                      <p>{point.title}</p>
-                    </li>
-                  );
-                })}
-              </ul>
+              {content.missionIntro?.trim() && (
+                <p className="vm-mission-intro">{renderBold(content.missionIntro)}</p>
+              )}
+              <div className="vm-mission-table-wrap">
+                <table className="vm-mission-table">
+                  <tbody>
+                    {displayMissionPoints.map((point) => {
+                      const { heading, desc } = splitMissionPoint(point);
+                      return (
+                        <tr key={point.id}>
+                          {heading ? (
+                            <>
+                              <th scope="row" className="vm-mission-table-heading">{heading}</th>
+                              <td className="vm-mission-table-desc">{renderBold(desc)}</td>
+                            </>
+                          ) : (
+                            <td colSpan={2} className="vm-mission-table-desc">{renderBold(desc)}</td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Goals */}
+      <section className="section bg-white">
+        <div className="container">
+          <div className="vm-section reveal">
+            <div className="vm-label">
+              <span className="vm-bar" />
+              <h2>Goals</h2>
+            </div>
+            <div className="vm-content">
+              <ol className="vm-mission-list">
+                {displayGoals.map((goal, i) => (
+                  <li key={goal.id} className="vm-mission-item">
+                    <span className="vm-mission-num">{i + 1}.</span>
+                    <p>{renderBold(goal.title)}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>
       </section>
 
       {/* Values */}
-      <section className="section bg-white">
+      <section className="section bg-off-white">
         <div className="container">
           <div className="reveal" style={{ textAlign: 'center', marginBottom: 'var(--space-12)' }}>
             <h2 className="section-title">{content.valuesHeading}</h2>
@@ -141,7 +196,7 @@ export default function VisionMission() {
       </section>
 
       {/* Campus Photos */}
-      <section className="section bg-off-white">
+      <section className="section bg-white">
         <div className="container">
           <PhotoGrid
             images={inspirationPhotos}
@@ -158,7 +213,7 @@ export default function VisionMission() {
 
       {/* Our Core Values — hidden until real photos are added */}
       {hasCoreValuesPhotos && (
-        <section className="section bg-white">
+        <section className="section bg-off-white">
           <div className="container">
             <PhotoGrid
               images={coreValuesPhotos}
