@@ -60,7 +60,7 @@ export default function CustomSectionsRenderer({ sections, navOffset = DEFAULT_N
 // (minmax(240px, 1fr), see .dh-brief-grid), which squeezes a gallery's own
 // photo grid down to a single vertical column of thumbnails; those render
 // as their own full-width carousel instead (see CustomSectionsGalleries).
-export function CustomSectionsIntro({ sections }: { sections: CustomSection[] }) {
+export function CustomSectionsIntro({ sections, paginate = true }: { sections: CustomSection[]; paginate?: boolean }) {
   const visible = sections.filter((s) => s.placement === 'intro' && s.contentType !== 'gallery' && hasCustomSectionContent(s));
   if (visible.length === 0) return null;
   return (
@@ -72,7 +72,7 @@ export function CustomSectionsIntro({ sections }: { sections: CustomSection[] })
           </div>
           <SectionSubtitle subtitle={section.subtitle} />
           <div className="dh-brief__body">
-            <SectionSubtree section={section} />
+            <SectionSubtree section={section} paginate={paginate} />
           </div>
         </div>
       ))}
@@ -235,7 +235,7 @@ export function CustomSectionsPills({ sections }: { sections: CustomSection[] })
 // Activities accordions. A Photo Gallery section is excluded here even when
 // left at the default placement — it always renders in CustomSectionsIntro
 // above instead, never collapsed (see the comment there).
-export function CustomSectionsAccordion({ sections, startIndex = 1 }: { sections: CustomSection[]; startIndex?: number }) {
+export function CustomSectionsAccordion({ sections, startIndex = 1, paginate = true }: { sections: CustomSection[]; startIndex?: number; paginate?: boolean }) {
   const visible = sections.filter((s) => s.placement !== 'intro' && s.contentType !== 'gallery' && hasCustomSectionContent(s));
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   if (visible.length === 0) return null;
@@ -260,7 +260,7 @@ export function CustomSectionsAccordion({ sections, startIndex = 1 }: { sections
             </button>
             <SmoothCollapse open={isOpen}>
               <div className="cs-accordion-body">
-                <SectionSubtree section={section} />
+                <SectionSubtree section={section} paginate={paginate} />
               </div>
             </SmoothCollapse>
           </div>
@@ -287,8 +287,8 @@ export function CustomSectionsAccordion({ sections, startIndex = 1 }: { sections
 // HOD tab) can render one admin-picked CustomSection's body — including its
 // sub-sections, tables, and pill switcher — without pulling in one of the
 // full layout wrappers above (which each impose their own heading/spacing).
-export function SectionSubtree({ section, depth = 0, navOffset = DEFAULT_NAV_OFFSET, departmentSlug, categorySlug }: { section: CustomSection; depth?: number; navOffset?: string; departmentSlug?: string; categorySlug?: string }) {
-  const body = <CustomSectionBody section={section} departmentSlug={departmentSlug} categorySlug={categorySlug} />;
+export function SectionSubtree({ section, depth = 0, navOffset = DEFAULT_NAV_OFFSET, departmentSlug, categorySlug, paginate = true }: { section: CustomSection; depth?: number; navOffset?: string; departmentSlug?: string; categorySlug?: string; paginate?: boolean }) {
+  const body = <CustomSectionBody section={section} departmentSlug={departmentSlug} categorySlug={categorySlug} paginate={paginate} />;
   const visibleSubs = (section.subSections || []).filter(hasCustomSectionContent);
   if (visibleSubs.length === 0) return body;
 
@@ -297,7 +297,7 @@ export function SectionSubtree({ section, depth = 0, navOffset = DEFAULT_NAV_OFF
       <div>
         {body}
         <div style={{ marginTop: 'var(--space-5)' }}>
-          <TabsRenderer sections={visibleSubs} depth={depth + 1} navOffset={navOffset} departmentSlug={departmentSlug} categorySlug={categorySlug} />
+          <TabsRenderer sections={visibleSubs} depth={depth + 1} navOffset={navOffset} departmentSlug={departmentSlug} categorySlug={categorySlug} paginate={paginate} />
         </div>
       </div>
     );
@@ -316,7 +316,7 @@ export function SectionSubtree({ section, depth = 0, navOffset = DEFAULT_NAV_OFF
             {sub.label}
           </h4>
           <SectionSubtitle subtitle={sub.subtitle} />
-          <SectionSubtree section={sub} depth={depth + 1} navOffset={navOffset} departmentSlug={departmentSlug} categorySlug={categorySlug} />
+          <SectionSubtree section={sub} depth={depth + 1} navOffset={navOffset} departmentSlug={departmentSlug} categorySlug={categorySlug} paginate={paginate} />
         </div>
       ))}
     </div>
@@ -329,7 +329,7 @@ export function SectionSubtree({ section, depth = 0, navOffset = DEFAULT_NAV_OFF
 // one's content shown below, rendered through SectionSubtree so further
 // nesting (a pill whose own content is itself split into pieces) keeps
 // working at any depth.
-function TabsRenderer({ sections, depth = 0, navOffset = DEFAULT_NAV_OFFSET, departmentSlug, categorySlug }: { sections: CustomSection[]; depth?: number; navOffset?: string; departmentSlug?: string; categorySlug?: string }) {
+function TabsRenderer({ sections, depth = 0, navOffset = DEFAULT_NAV_OFFSET, departmentSlug, categorySlug, paginate = true }: { sections: CustomSection[]; depth?: number; navOffset?: string; departmentSlug?: string; categorySlug?: string; paginate?: boolean }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const active = sections.find((s) => s.id === activeId) ?? sections[0];
   const scrollPendingRef = useRef(false);
@@ -395,7 +395,7 @@ function TabsRenderer({ sections, depth = 0, navOffset = DEFAULT_NAV_OFFSET, dep
         </div>
         <SectionSubtitle subtitle={active.subtitle} />
         <div style={{ marginTop: 'var(--space-3)' }}>
-          <SectionSubtree section={active} depth={depth} navOffset={navOffset} departmentSlug={departmentSlug} categorySlug={categorySlug} />
+          <SectionSubtree section={active} depth={depth} navOffset={navOffset} departmentSlug={departmentSlug} categorySlug={categorySlug} paginate={paginate} />
         </div>
       </div>
     </div>
@@ -578,8 +578,8 @@ function StaticGalleryStrip({ photos }: { photos: CustomSectionPhoto[] }) {
   );
 }
 
-function CustomSectionBody({ section, departmentSlug, categorySlug }: { section: CustomSection; departmentSlug?: string; categorySlug?: string }) {
-  let body: ReactNode = <CustomSectionBodyContent section={section} departmentSlug={departmentSlug} categorySlug={categorySlug} />;
+function CustomSectionBody({ section, departmentSlug, categorySlug, paginate = true }: { section: CustomSection; departmentSlug?: string; categorySlug?: string; paginate?: boolean }) {
+  let body: ReactNode = <CustomSectionBodyContent section={section} departmentSlug={departmentSlug} categorySlug={categorySlug} paginate={paginate} />;
   // A section can carry photos alongside whatever its primary contentType
   // is (see CustomSectionEditor.tsx's always-available "Photos" block) —
   // contentType 'gallery' already renders these via the switch above, so
@@ -611,7 +611,7 @@ function CustomSectionBody({ section, departmentSlug, categorySlug }: { section:
 import HorizontalEventsShowcase from '../HorizontalEventsShowcase/HorizontalEventsShowcase';
 import { renderBold } from '../../lib/boldText';
 
-function CustomSectionBodyContent({ section, departmentSlug, categorySlug }: { section: CustomSection; departmentSlug?: string; categorySlug?: string }) {
+function CustomSectionBodyContent({ section, departmentSlug, categorySlug, paginate = true }: { section: CustomSection; departmentSlug?: string; categorySlug?: string; paginate?: boolean }) {
   if (section.contentType === 'text') {
     if (!section.textContent?.trim()) return null;
     return (
@@ -640,7 +640,7 @@ function CustomSectionBodyContent({ section, departmentSlug, categorySlug }: { s
     );
   }
   if (section.contentType === 'table') {
-    return <FlexibleTable sections={parseFlexibleTable(section.tableText || '')} />;
+    return <FlexibleTable sections={parseFlexibleTable(section.tableText || '')} paginate={paginate} />;
   }
   if (section.contentType === 'links') {
     const groups = parseLinkList(section.linksText || '');

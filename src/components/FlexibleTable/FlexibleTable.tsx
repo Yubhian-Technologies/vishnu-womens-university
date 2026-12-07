@@ -6,7 +6,7 @@ import type { FlexibleTableSection } from '../../lib/structuredTable';
 // DepartmentDetail.tsx, PlacementDetail.tsx) each hand-roll independently.
 // Used by CustomSectionsRenderer for the "table" content type; existing call
 // sites are left as-is (retrofitting them risks an unrelated visual diff).
-export default function FlexibleTable({ sections }: { sections: FlexibleTableSection[] }) {
+export default function FlexibleTable({ sections, paginate = true }: { sections: FlexibleTableSection[]; paginate?: boolean }) {
   return (
     <>
       {sections.map((section, si) => (
@@ -16,7 +16,7 @@ export default function FlexibleTable({ sections }: { sections: FlexibleTableSec
               {section.title}
             </h3>
           )}
-          <PaginatedTable section={section} />
+          <PaginatedTable section={section} paginate={paginate} />
         </div>
       ))}
     </>
@@ -28,15 +28,15 @@ export default function FlexibleTable({ sections }: { sections: FlexibleTableSec
 // rows than the smallest option) just renders in full with no controls.
 const PAGE_SIZE_OPTIONS = [10, 25, 50];
 
-function PaginatedTable({ section }: { section: FlexibleTableSection }) {
+function PaginatedTable({ section, paginate = true }: { section: FlexibleTableSection; paginate?: boolean }) {
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
   const [page, setPage] = useState(0);
 
+  const showPagination = paginate && section.rows.length > PAGE_SIZE_OPTIONS[0];
   const totalPages = Math.max(1, Math.ceil(section.rows.length / pageSize));
   const currentPage = Math.min(page, totalPages - 1);
-  const start = currentPage * pageSize;
-  const visibleRows = section.rows.slice(start, start + pageSize);
-  const showPagination = section.rows.length > PAGE_SIZE_OPTIONS[0];
+  const start = showPagination ? currentPage * pageSize : 0;
+  const visibleRows = showPagination ? section.rows.slice(start, start + pageSize) : section.rows;
 
   return (
     <>
